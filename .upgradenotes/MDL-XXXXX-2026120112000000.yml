@@ -1,0 +1,12 @@
+issueNumber: MDL-XXXXX
+notes:
+  aiprovider_awsbedrock:
+    - message: >
+        The AWS Bedrock provider can now authenticate with the AWS default
+        credential provider chain, for example the IAM role of the EC2
+        instance Moodle runs on, instead of a stored API key and secret.
+        `bedrock_client_factory::create_client()` has a new optional
+        `authmethod` parameter (`bedrock_client_factory::AUTH_APIKEY` or
+        `bedrock_client_factory::AUTH_IAMROLE`), and its `key` and `secret`
+        parameters are now optional.
+      type: improved

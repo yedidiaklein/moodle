@@ -146,5 +146,32 @@ final class provider_test extends \advanced_testcase {
             config: ['apikey' => '123', 'apisecret' => '456'],
         );
         $this->assertTrue($updatedprovider->is_provider_configured());
+
+        // Explicit API key authentication still needs a key and secret.
+        $updatedprovider = $this->manager->update_provider_instance(
+            provider: $this->provider,
+            config: ['authmethod' => bedrock_client_factory::AUTH_APIKEY],
+        );
+        $this->assertFalse($updatedprovider->is_provider_configured());
+
+        // IAM role authentication needs no stored credentials.
+        $updatedprovider = $this->manager->update_provider_instance(
+            provider: $this->provider,
+            config: ['authmethod' => bedrock_client_factory::AUTH_IAMROLE],
+        );
+        $this->assertTrue($updatedprovider->is_provider_configured());
+    }
+
+    /**
+     * Test get_auth_method defaults to API key for instances created before the setting existed.
+     */
+    public function test_get_auth_method(): void {
+        $this->assertEquals(bedrock_client_factory::AUTH_APIKEY, $this->provider->get_auth_method());
+
+        $updatedprovider = $this->manager->update_provider_instance(
+            provider: $this->provider,
+            config: ['authmethod' => bedrock_client_factory::AUTH_IAMROLE],
+        );
+        $this->assertEquals(bedrock_client_factory::AUTH_IAMROLE, $updatedprovider->get_auth_method());
     }
 }

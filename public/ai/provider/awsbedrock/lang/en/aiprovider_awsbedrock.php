@@ -40,6 +40,13 @@ $string['apikey'] = 'Amazon API key credential';
 $string['apikey_help'] = 'Generate a key using Identity and Access Management (IAM) in the Amazon Web Services (AWS) console or using the AWS  Command Line Interface (CLI).';
 $string['apisecret'] = 'Amazon API secret credential';
 $string['apisecret_help'] = 'Generate a secret using Identity and Access Management (IAM) in the Amazon Web Services (AWS) console or using the AWS  Command Line Interface (CLI).';
+$string['authmethod'] = 'AWS authentication';
+$string['authmethod_apikey'] = 'API key and secret';
+$string['authmethod_help'] = 'How Moodle authenticates with AWS.
+
+* API key and secret: use a key and secret generated in Identity and Access Management (IAM).
+* IAM role (AWS default credentials): use the credentials available to the server, without storing them in Moodle. For example, the IAM role attached to the EC2 instance (instance profile), an ECS or EKS task role, or the AWS environment variables. The role must allow bedrock:InvokeModel in the regions used.';
+$string['authmethod_iamrole'] = 'IAM role (AWS default credentials)';
 $string['awsregion'] = 'Region';
 $string['awsregion:af-south-1'] = 'Africa (Cape Town)';
 $string['awsregion:ap-east-2'] = 'Asia Pacific (Taipei)';

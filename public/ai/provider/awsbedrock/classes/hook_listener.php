@@ -39,7 +39,25 @@ class hook_listener {
         }
 
         $mform = $hook->mform;
-        // Required setting to store AWS API key.
+
+        // How to authenticate with AWS: static API key and secret, or the AWS default credential provider chain
+        // (for example the IAM role of the EC2 instance Moodle runs on).
+        $mform->addElement(
+            'select',
+            'authmethod',
+            get_string('authmethod', 'aiprovider_awsbedrock'),
+            [
+                bedrock_client_factory::AUTH_APIKEY => get_string('authmethod_apikey', 'aiprovider_awsbedrock'),
+                bedrock_client_factory::AUTH_IAMROLE => get_string('authmethod_iamrole', 'aiprovider_awsbedrock'),
+            ],
+        );
+        $mform->setDefault('authmethod', bedrock_client_factory::AUTH_APIKEY);
+        $mform->addHelpButton('authmethod', 'authmethod', 'aiprovider_awsbedrock');
+
+        // The key and secret are only required when authenticating with an API key.
+        $usesapikey = $mform->getSubmitValue('authmethod') !== bedrock_client_factory::AUTH_IAMROLE;
+
+        // Setting to store AWS API key.
         $mform->addElement(
             'text',
             'apikey',
@@ -48,7 +66,10 @@ class hook_listener {
         );
         $mform->setType('apikey', PARAM_TEXT);
         $mform->addHelpButton('apikey', 'apikey', 'aiprovider_awsbedrock');
-        $mform->addRule('apikey', get_string('required'), 'required', null, 'client');
+        $mform->hideIf('apikey', 'authmethod', 'eq', bedrock_client_factory::AUTH_IAMROLE);
+        if ($usesapikey) {
+            $mform->addRule('apikey', get_string('required'), 'required', null, 'server');
+        }
 
         // Setting to store AWS API secret.
         $mform->addElement(
@@ -58,7 +79,10 @@ class hook_listener {
             ['size' => 32],
         );
         $mform->addHelpButton('apisecret', 'apisecret', 'aiprovider_awsbedrock');
-        $mform->addRule('apisecret', get_string('required'), 'required', null, 'client');
+        $mform->hideIf('apisecret', 'authmethod', 'eq', bedrock_client_factory::AUTH_IAMROLE);
+        if ($usesapikey) {
+            $mform->addRule('apisecret', get_string('required'), 'required', null, 'server');
+        }
     }
 
     /**

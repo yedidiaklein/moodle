@@ -51,10 +51,22 @@ class provider extends \core_ai\provider {
         $factory = \core\di::get(bedrock_client_factory::class);
         return $factory->create_client(
             region: $region,
-            key: $this->config['apikey'],
-            secret: $this->config['apisecret'],
-            version: $version
+            key: $this->config['apikey'] ?? '',
+            secret: $this->config['apisecret'] ?? '',
+            version: $version,
+            authmethod: $this->get_auth_method(),
         );
+    }
+
+    /**
+     * Get the configured authentication method.
+     *
+     * Instances created before this setting existed use an API key and secret.
+     *
+     * @return string One of the bedrock_client_factory::AUTH_* constants.
+     */
+    public function get_auth_method(): string {
+        return $this->config['authmethod'] ?? bedrock_client_factory::AUTH_APIKEY;
     }
 
     #[\Override]
@@ -96,6 +108,9 @@ class provider extends \core_ai\provider {
 
     #[\Override]
     public function is_provider_configured(): bool {
+        if ($this->get_auth_method() === bedrock_client_factory::AUTH_IAMROLE) {
+            return true;
+        }
         return !empty($this->config['apikey']) && !empty($this->config['apisecret']);
     }
 }
